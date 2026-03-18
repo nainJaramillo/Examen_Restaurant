@@ -1,6 +1,22 @@
 package es.fplumara.dam1.restaurantes.app;
 
 
+import es.fplumara.dam1.restaurantes.io.ElementoCartaCsvReader;
+import es.fplumara.dam1.restaurantes.io.ElementoCartaCsvRow;
+import es.fplumara.dam1.restaurantes.io.PlatoEstrellaCsvRow;
+import es.fplumara.dam1.restaurantes.io.PlatoEstrellaCsvWriter;
+import es.fplumara.dam1.restaurantes.model.*;
+import es.fplumara.dam1.restaurantes.repository.DegustacionRepository;
+import es.fplumara.dam1.restaurantes.repository.ElementoCartaRepository;
+import es.fplumara.dam1.restaurantes.repository.impl.DegustacionRepositoryImpl;
+import es.fplumara.dam1.restaurantes.repository.impl.ElementoCartaRepositoryImpl;
+import es.fplumara.dam1.restaurantes.service.MuestraService;
+import es.fplumara.dam1.restaurantes.service.MuestraServiceImpl;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 public class Main {
 
     public static void main(String[] args) throws Exception {
@@ -21,7 +37,8 @@ public class Main {
         // - Crea aquí las implementaciones concretas de:
         //   - ElementoCartaRepository
         //   - DegustacionRepository
-
+        ElementoCartaRepository elementoCartaRepository= new ElementoCartaRepositoryImpl();
+        DegustacionRepository degustacionRepository= new DegustacionRepositoryImpl();
 
         // ============================================================
         // 2) CREAR EL SERVICE (pasando repositorios en el constructor)
@@ -29,7 +46,7 @@ public class Main {
         // - Crea aquí la implementación de MuestraService
         // - Debes pasarle los repositorios creados en el paso anterior
 
-
+        MuestraService muestraService= new MuestraServiceImpl(elementoCartaRepository, degustacionRepository);
         // ============================================================
         // 3) LEER CSV DE ELEMENTOS DE CARTA (te lo damos hecho en el paquete io)
         // ============================================================
@@ -45,6 +62,12 @@ public class Main {
         // - Después, dar de alta cada elemento con:
         //   service.altaElemento(...)
 
+        ElementoCartaCsvReader elementoCartaCsvReader= new ElementoCartaCsvReader();
+        //List<ElementoCartaCsvRow> elementoCartaCsv= elementoCartaCsvReader.read("data/elemntos.csv");
+        //List<Entrante> entranteList= new ArrayList<>();
+        //List<Principal> principalList= new ArrayList<>();
+        //List<Postre> postreList= new ArrayList<>();
+        //List<Bebida> bebidaList= new ArrayList<>();
 
         // ============================================================
         // 4) LEER CSV DE DEGUSTACIONES
@@ -71,7 +94,7 @@ public class Main {
         // - Llama al método service.recomendaciones()
         // - Muestra por consola la lista ordenada de PlatoEstrella
 
-
+        List<PlatoEstrella> platoEstrellas=new ArrayList<>();
         // 5.3) Consulta de productos con un alérgeno de un restaurante
         // - Llama al método:
         //   service.productosConAlergenoDeRestaurante(...)
@@ -86,7 +109,11 @@ public class Main {
         // - TU TRABAJO AQUÍ: transformar tu lista de PlatoEstrella
         //   a PlatoEstrellaCsvRow
         // - Después, usar PlatoEstrellaCsvWriter para escribirlo a disco
-
-
+        List<PlatoEstrellaCsvRow> platoEstrellaCsvRows= new ArrayList<>();
+        for (PlatoEstrella p: platoEstrellas){
+            platoEstrellaCsvRows.add(new PlatoEstrellaCsvRow(p.getRestaurante(),p.getCodigoElemento(),p.getNombreElemento(),p.getTipoElemento(), p.getPopularidad(), p.getMesasDistintas()));
+        }
+        PlatoEstrellaCsvWriter platoEstrellaCsvWriter= new PlatoEstrellaCsvWriter();
+        platoEstrellaCsvWriter.write("data/platoestrella.csv", platoEstrellaCsvRows);
     }
 }
